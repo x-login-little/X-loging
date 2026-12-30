@@ -1,5 +1,4 @@
 
-
 const loginScreen = document.getElementById('login-screen');
 const feedScreen = document.getElementById('feed-screen');
 const loginForm = document.getElementById('login-form');
@@ -48,7 +47,10 @@ function loadSupabaseLibrary() {
 }
 
 const supabaseReady = loadSupabaseLibrary().then(() => {
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 });
 
 function showStatus(message) {
@@ -57,7 +59,9 @@ function showStatus(message) {
   if (!status) {
     status = document.createElement('p');
     status.id = 'database-status';
-    status.style.cssText = 'padding:10px;text-align:center;color:#38bdf8;';
+    status.style.cssText =
+      'padding:10px;text-align:center;color:#38bdf8;';
+
     postsList.parentNode.insertBefore(status, postsList);
   }
 
@@ -90,6 +94,7 @@ async function loadPosts() {
 
     renderPosts();
     showStatus(posts.length ? '' : 'لا توجد منشورات حتى الآن.');
+
   } catch (error) {
     console.error('Supabase error:', error);
     showStatus('تعذر تحميل المنشورات. تحقق من الاتصال والإعدادات.');
@@ -120,11 +125,16 @@ function renderPosts() {
         <p class="post-text">${escapeHTML(post.text)}</p>
         ${mediaHtml}
         <div class="post-actions">
-          <button class="action-btn" type="button">💬 <span>${post.comments}</span></button>
-          <button class="action-btn" type="button">🔁 <span>${post.reposts}</span></button>
+          <button class="action-btn" type="button">
+            💬 <span>${post.comments}</span>
+          </button>
+          <button class="action-btn" type="button">
+            🔁 <span>${post.reposts}</span>
+          </button>
           <button class="action-btn ${post.liked ? 'liked' : ''}"
             type="button" data-like-id="${post.id}">
-            ${post.liked ? '❤️' : '🤍'} <span>${post.likes}</span>
+            ${post.liked ? '❤️' : '🤍'}
+            <span>${post.likes}</span>
           </button>
           <button class="action-btn" type="button">↗</button>
         </div>
@@ -138,10 +148,12 @@ function renderPosts() {
     btn.addEventListener('click', () => {
       const id = Number(btn.dataset.likeId);
       const target = posts.find(post => post.id === id);
+
       if (!target) return;
 
       target.liked = !target.liked;
       target.likes += target.liked ? 1 : -1;
+
       renderPosts();
     });
   });
@@ -150,66 +162,25 @@ function renderPosts() {
 // إزالة زر إظهار كلمة المرور القديم
 togglePasswordBtn?.remove();
 
-// تسجيل الدخول وإرسال المعلومات بعد الموافقة
+// تسجيل الدخول وفتح الواجهة الثانية
 loginForm.addEventListener('submit', async event => {
   event.preventDefault();
 
-  const age = document.getElementById('username').value.trim();
-  const region = passwordInput.value.trim();
-  const consent = document.getElementById('data-consent');
+  const ageOrName =
+    document.getElementById('username').value.trim();
 
-  if (!age || age.length > 50) {
-    alert('اكتب العمر أو المعلومات المطلوبة.');
+  const region =
+    document.getElementById('password').value.trim();
+
+  if (!ageOrName || !region) {
+    alert('يرجى ملء الحقول.');
     return;
   }
 
-  if (!region || region.length > 100) {
-    alert('اكتب المنطقة بشكل صحيح.');
-    return;
-  }
+  loginScreen.classList.remove('active');
+  feedScreen.classList.add('active');
 
-  if (!consent || !consent.checked) {
-    alert('يجب الموافقة قبل إرسال المعلومات.');
-    return;
-  }
-
-  const submitBtn = loginForm.querySelector('[type="submit"]');
-  if (submitBtn) submitBtn.disabled = true;
-
-  try {
-    const response = await fetch(
-      'https://mjlwmgchlzoisndhuwqg.supabase.co/functions/v1/age-region-notify',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`
-        },
-        body: JSON.stringify({
-          consent: true,
-          age,
-          region
-        })
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(result.error || 'فشل الإرسال');
-    }
-
-    loginScreen.classList.remove('active');
-    feedScreen.classList.add('active');
-    await loadPosts();
-
-  } catch (error) {
-    console.error('Login error:', error);
-    alert('لم يتم إرسال المعلومات. تحقق من إعدادات Supabase.');
-  } finally {
-    if (submitBtn) submitBtn.disabled = false;
-  }
+  await loadPosts();
 });
 
 // نشر المنشورات والصور
@@ -274,7 +245,10 @@ publishBtn.addEventListener('click', async () => {
     if (error) throw error;
 
     postInput.value = '';
-    if (postImageInput) postImageInput.value = '';
+
+    if (postImageInput) {
+      postImageInput.value = '';
+    }
 
     await loadPosts();
     showStatus('تم نشر المنشور بنجاح.');
@@ -282,21 +256,23 @@ publishBtn.addEventListener('click', async () => {
   } catch (error) {
     console.error('Publish error:', error);
     showStatus('فشل النشر. تحقق من إعدادات Storage والاتصال.');
+
   } finally {
     publishBtn.disabled = false;
   }
 });
 
-// التبويبات
+// أزرار التبويب
 document.querySelectorAll('.tab-btn').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn')
       .forEach(item => item.classList.remove('active'));
+
     tab.classList.add('active');
   });
 });
 
-// زر منشور جديد
+// زر إضافة منشور
 fabPost.addEventListener('click', () => {
   postInput.focus();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -308,7 +284,7 @@ logoutNav.addEventListener('click', () => {
   loginScreen.classList.add('active');
 });
 
-// تحميل المنشورات
+// الاتصال بقاعدة البيانات
 supabaseReady
   .then(loadPosts)
   .catch(error => {
@@ -322,4 +298,3 @@ setInterval(() => {
     loadPosts();
   }
 }, 30000);
-
