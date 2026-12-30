@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RadAIBot - شارك .. تواصل .. اكتشف</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="bg-glow"></div>
+
+    <div class="app-wrapper">
+        <!-- شاشة تسجيل الدخول -->
+        <section id="login-screen" class="screen active">
+            <div class="login-container">
+                <div class="brand-header">
+                    <div class="logo-box">
+                        <svg viewBox="0 0 120 100" class="brand-logo" aria-label="RadAIBot Logo">
+                            <defs>
+                                <linearGradient id="gradBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#38bdf8"/>
+                                    <stop offset="100%" stop-color="#0284c7"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M18 15 L42 15 L102 85 L78 85 Z" fill="#ffffff"/>
+                            <path d="M22 85 L52 50 L64 64 L46 85 Z" fill="url(#gradBlue)"/>
+                            <path d="M66 35 L84 15 L102 15 L76 47 Z" fill="url(#gradBlue)"/>
+                        </svg>
+                    </div>
+                    <h1 class="brand-title">RadAI<span>Bot</span></h1>
+                    <p class="brand-tagline">شارك .. تواصل .. اكتشف</p>
+                </div>
+
+                <form id="login-form" class="login-card">
+                    <div class="input-group">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>
+                        </span>
+                        <input type="text" id="username" placeholder="اسم المستخدم" required autocomplete="username">
+                    </div>
+
+                    <div class="input-group">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10z"/></svg>
+                        </span>
+                        <input type="password" id="password" placeholder="كلمة المرور" required autocomplete="current-password">
+                        <button type="button" id="toggle-password" class="toggle-pass-btn" aria-label="إظهار أو إخفاء كلمة المرور">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox" id="remember-me" checked>
+                            <span>تذكرني</span>
+                        </label>
+                        <a href="#" class="forgot-link" id="forgot-link">نسيت كلمة المرور؟</a>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <span>تسجيل الدخول</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+                    </button>
+
+                    <div class="divider"><span>أو</span></div>
+
+                    <button type="button" id="signup-btn" class="btn-secondary">
+                        <span>إنشاء حساب جديد</span>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    </button>
+                </form>
+
+                <footer class="login-footer">
+                    <p>مع <strong>RadAIBot</strong></p>
+                    <p>العالم أقرب إليك <span class="heart-blue">💙</span></p>
+                </footer>
+            </div>
+        </section>
+
+        <!-- شاشة الرئيسية (Feed) -->
+        <section id="feed-screen" class="screen">
+            <header class="top-bar">
+                <button class="icon-btn" id="profile-menu-btn" title="الملف الشخصي / تسجيل خروج">
+                    <div class="avatar-sm"></div>
+                </button>
+                <div class="top-brand">RadAI<span>Bot</span></div>
+                <button class="icon-btn" id="notif-btn" title="الإشعارات">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </button>
+            </header>
+
+            <nav class="feed-tabs">
+                <button class="tab-btn active" data-tab="for-you">لك</button>
+                <button class="tab-btn" data-tab="following">المتابعون</button>
+            </nav>
+
+            <!-- صندوق نشر منشور جديد -->
+            <div class="composer-box">
+                <div class="avatar-sm"></div>
+                <div class="composer-content">
+                    <textarea id="post-input" placeholder="ماذا يخطر في بالك؟" rows="2"></textarea>
+                    <div class="composer-actions">
+                        <div class="media-icons">
+                            <button type="button" class="media-btn" title="إرفاق صورة">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                            </button>
+                            <button type="button" class="media-btn" title="إرفاق فيديو">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                            </button>
+                        </div>
+                        <button type="button" id="publish-btn" class="publish-btn">نشر</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قائمة المنشورات -->
+            <main id="posts-list" class="posts-list"></main>
+
+            <!-- شريط التنقل السفلي -->
+            <nav class="bottom-nav">
+                <button class="nav-item active" data-nav="home">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    <span>الرئيسية</span>
+                </button>
+                <button class="nav-item" data-nav="search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>بحث</span>
+                </button>
+                <button class="nav-item fab" id="fab-post" title="منشور جديد">
+                    <span>+</span>
+                </button>
+                <button class="nav-item" data-nav="notifications">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span>الإشعارات</span>
+                </button>
+                <button class="nav-item" id="logout-nav" data-nav="profile" title="تسجيل الخروج">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>الملف</span>
+                </button>
+            </nav>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
