@@ -9,6 +9,7 @@ const publishBtn = document.getElementById('publish-btn');
 const postsList = document.getElementById('posts-list');
 const logoutNav = document.getElementById('logout-nav');
 const fabPost = document.getElementById('fab-post');
+const postImageInput = document.getElementById('post-image');
 
 const SUPABASE_URL = 'https://mjlwmgchlzoisndhuwqg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_PXeHSJSHNdLMIboZw-rurA_YHt9YHLN';
@@ -40,18 +41,13 @@ function loadSupabaseLibrary() {
     const script = document.createElement('script');
     script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
     script.onload = resolve;
-    script.onerror = () => reject(
-      new Error('تعذر تحميل مكتبة Supabase')
-    );
+    script.onerror = () => reject(new Error('تعذر تحميل مكتبة Supabase'));
     document.head.appendChild(script);
   });
 }
 
 const supabaseReady = loadSupabaseLibrary().then(() => {
-  supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 });
 
 function showStatus(message) {
@@ -60,8 +56,7 @@ function showStatus(message) {
   if (!status) {
     status = document.createElement('p');
     status.id = 'database-status';
-    status.style.cssText =
-      'padding:10px;text-align:center;color:#38bdf8;';
+    status.style.cssText = 'padding:10px;text-align:center;color:#38bdf8;';
     postsList.parentNode.insertBefore(status, postsList);
   }
 
@@ -124,16 +119,11 @@ function renderPosts() {
         <p class="post-text">${escapeHTML(post.text)}</p>
         ${mediaHtml}
         <div class="post-actions">
-          <button class="action-btn" type="button">
-            💬 <span>${post.comments}</span>
-          </button>
-          <button class="action-btn" type="button">
-            🔁 <span>${post.reposts}</span>
-          </button>
+          <button class="action-btn" type="button">💬 <span>${post.comments}</span></button>
+          <button class="action-btn" type="button">🔁 <span>${post.reposts}</span></button>
           <button class="action-btn ${post.liked ? 'liked' : ''}"
             type="button" data-like-id="${post.id}">
-            ${post.liked ? '❤️' : '🤍'}
-            <span>${post.likes}</span>
+            ${post.liked ? '❤️' : '🤍'} <span>${post.likes}</span>
           </button>
           <button class="action-btn" type="button">↗</button>
         </div>
@@ -170,7 +160,22 @@ loginForm.addEventListener('submit', async event => {
 
 publishBtn.addEventListener('click', async () => {
   const content = postInput.value.trim();
-  if (!content) return;
+  const file = postImageInput?.files?.[0];
+
+  if (!content && !file) {
+    showStatus('اكتب منشوراً أو اختر صورة.');
+    return;
+  }
+
+  if (file && !file.type.startsWith('image/')) {
+    showStatus('اختر ملف صورة صالحاً.');
+    return;
+  }
+
+  if (file && file.size > 5 * 1024 * 1024) {
+    showStatus('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
+    return;
+  }
 
   const currentUser =
     document.getElementById('username').value.trim() || 'زائر';
@@ -181,21 +186,46 @@ publishBtn.addEventListener('click', async () => {
   try {
     await supabaseReady;
 
+    let imageUrl = null;
+
+    if (file) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `${Date.now()}-${safeName}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from('post-images')
+        .upload(filePath, file, {
+          upsert: false,
+          contentType: file.type
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabaseClient.storage
+        .from('post-images')
+        .getPublicUrl(filePath);
+
+      imageUrl = data.publicUrl;
+    }
+
     const { error } = await supabaseClient
       .from('posts')
       .insert({
-        content: content,
-        user_name: currentUser
+        content: content || 'صورة',
+        user_name: currentUser,
+        image_url: imageUrl
       });
 
     if (error) throw error;
 
     postInput.value = '';
+    if (postImageInput) postImageInput.value = '';
+
     await loadPosts();
     showStatus('تم نشر المنشور بنجاح.');
   } catch (error) {
     console.error('Publish error:', error);
-    showStatus('فشل النشر. تحقق من اتصال قاعدة البيانات.');
+    showStatus('فشل النشر. تحقق من إعدادات Storage والاتصال.');
   } finally {
     publishBtn.disabled = false;
   }
