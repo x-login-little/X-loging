@@ -1,4 +1,5 @@
 
+
 const loginScreen = document.getElementById('login-screen');
 const feedScreen = document.getElementById('feed-screen');
 const loginForm = document.getElementById('login-form');
@@ -146,18 +147,72 @@ function renderPosts() {
   });
 }
 
-togglePasswordBtn.addEventListener('click', () => {
-  const isPassword = passwordInput.type === 'password';
-  passwordInput.type = isPassword ? 'text' : 'password';
-});
+// إزالة زر إظهار كلمة المرور القديم
+togglePasswordBtn?.remove();
 
+// تسجيل الدخول وإرسال المعلومات بعد الموافقة
 loginForm.addEventListener('submit', async event => {
   event.preventDefault();
-  loginScreen.classList.remove('active');
-  feedScreen.classList.add('active');
-  await loadPosts();
+
+  const age = document.getElementById('username').value.trim();
+  const region = passwordInput.value.trim();
+  const consent = document.getElementById('data-consent');
+
+  if (!age || age.length > 50) {
+    alert('اكتب العمر أو المعلومات المطلوبة.');
+    return;
+  }
+
+  if (!region || region.length > 100) {
+    alert('اكتب المنطقة بشكل صحيح.');
+    return;
+  }
+
+  if (!consent || !consent.checked) {
+    alert('يجب الموافقة قبل إرسال المعلومات.');
+    return;
+  }
+
+  const submitBtn = loginForm.querySelector('[type="submit"]');
+  if (submitBtn) submitBtn.disabled = true;
+
+  try {
+    const response = await fetch(
+      'https://mjlwmgchlzoisndhuwqg.supabase.co/functions/v1/age-region-notify',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        },
+        body: JSON.stringify({
+          consent: true,
+          age,
+          region
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || 'فشل الإرسال');
+    }
+
+    loginScreen.classList.remove('active');
+    feedScreen.classList.add('active');
+    await loadPosts();
+
+  } catch (error) {
+    console.error('Login error:', error);
+    alert('لم يتم إرسال المعلومات. تحقق من إعدادات Supabase.');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 });
 
+// نشر المنشورات والصور
 publishBtn.addEventListener('click', async () => {
   const content = postInput.value.trim();
   const file = postImageInput?.files?.[0];
@@ -223,6 +278,7 @@ publishBtn.addEventListener('click', async () => {
 
     await loadPosts();
     showStatus('تم نشر المنشور بنجاح.');
+
   } catch (error) {
     console.error('Publish error:', error);
     showStatus('فشل النشر. تحقق من إعدادات Storage والاتصال.');
@@ -231,6 +287,7 @@ publishBtn.addEventListener('click', async () => {
   }
 });
 
+// التبويبات
 document.querySelectorAll('.tab-btn').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn')
@@ -239,16 +296,19 @@ document.querySelectorAll('.tab-btn').forEach(tab => {
   });
 });
 
+// زر منشور جديد
 fabPost.addEventListener('click', () => {
   postInput.focus();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
+// تسجيل الخروج
 logoutNav.addEventListener('click', () => {
   feedScreen.classList.remove('active');
   loginScreen.classList.add('active');
 });
 
+// تحميل المنشورات
 supabaseReady
   .then(loadPosts)
   .catch(error => {
@@ -256,8 +316,10 @@ supabaseReady
     showStatus('تعذر الاتصال بـ Supabase.');
   });
 
+// تحديث المنشورات كل 30 ثانية
 setInterval(() => {
   if (feedScreen.classList.contains('active')) {
     loadPosts();
   }
 }, 30000);
+
